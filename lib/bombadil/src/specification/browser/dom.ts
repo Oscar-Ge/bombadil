@@ -80,6 +80,24 @@ export function getExposure(element: Element) {
   };
 }
 
+/**
+ * Resolves a space-separated list of IDs in attribute order. Only a unique
+ * match supplies an element. Keep DOM nodes inside the extractor.
+ */
+export function getIdReferences(element: Element | null, attribute: string) {
+  const ids = element?.getAttribute(attribute)?.trim();
+  if (!element || !ids) return [];
+  const root = element.getRootNode() as ParentNode;
+  return ids.split(/\s+/).map((id) => {
+    const matches = root.querySelectorAll("#" + CSS.escape(id));
+    return {
+      id,
+      matchCount: matches.length,
+      element: matches.length === 1 ? matches.item(0) : null,
+    };
+  });
+}
+
 type Point = { x: number; y: number };
 
 /**

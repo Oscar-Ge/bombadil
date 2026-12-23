@@ -267,7 +267,8 @@ export const checkedAgrees = always(() => {
 
 A missing element returns `null`. The snapshot preserves absent attributes
 as `null`, distinct from `"false"` and `"mixed"`. It reads the explicit
-`role` and `ariaExpanded` and trims and lowercases `ariaChecked`.
+`role`, `ariaExpanded`, `ariaModal` and `ariaLevel` attributes and trims
+and lowercases `ariaChecked`.
 Only native checkboxes and radios supply `nativeChecked` and `indeterminate`.
 
 You can also pass `document.activeElement` to inspect focus. The
@@ -277,16 +278,29 @@ attributes or styles on the element or its DOM ancestors. Inspect `ariaHidden`,
 These observations describe the DOM. They cannot tell you what a screen
 reader announced.
 
-The same module exports two queries for comparing values. Both return
-`null` for a missing element and read only the element you pass in.
+The following queries also return `null` for a missing element.
 
-- `getSelectionState(element)` returns the trimmed, lowercased `ariaSelected`
-  token and the live `nativeSelected` boolean for an `option`.
+- `getDisabledState(element)` distinguishes the `ariaDisabled` string,
+  the presence of the `disabledAttribute`, and whether the element matches
+  `:disabled` (`nativeDisabled`). A fieldset can disable a nested control.
+- `getLabelSources(element)` reads `ariaLabel`, `ariaLabelledBy`, `title`,
+  `alt` and `textContent`. The caller decides which sources matter.
+- `getSelectionState(element)` returns the original `ariaSelectedRaw` string,
+  its trimmed, lowercased form `ariaSelected`, and the live `nativeSelected`
+  boolean for an `option`.
 - `getRangeState(element)` returns the original `ariaValueNow` string and
   the live `nativeValue` number for an `input[type=range]`. Check for an
   empty string before converting it to a number, since `Number("")` is zero.
 
-Custom controls supply their ARIA values and `null` for the native fields.
+For custom controls, `nativeSelected` and `nativeValue` are `null`.
+
+To follow a relation, import `getIdReferences` from
+`@antithesishq/bombadil/browser/dom`. For example,
+`getIdReferences(control, "aria-controls")` returns one entry per ID
+in attribute order. Each entry has an `id`, a `matchCount` and an
+`element` that is `null` unless exactly one element matches. A missing
+or blank attribute gives an empty list. Use the elements inside the
+extractor and return only the values you need.
 ::::
 
 #### Transforming cells

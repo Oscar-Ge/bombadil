@@ -16,6 +16,8 @@ export function getAccessibilityState(element: Element | null) {
   return {
     role: element.getAttribute("role"),
     ariaExpanded: element.getAttribute("aria-expanded"),
+    ariaModal: element.getAttribute("aria-modal"),
+    ariaLevel: element.getAttribute("aria-level"),
     ariaChecked:
       element.getAttribute("aria-checked")?.trim().toLowerCase() ?? null,
     nativeChecked: input?.checked ?? null,
@@ -27,12 +29,35 @@ export function getAccessibilityState(element: Element | null) {
 /** Reads aria-selected and the live selection of a native option. */
 export function getSelectionState(element: Element | null) {
   if (!element) return null;
+  const ariaSelectedRaw = element.getAttribute("aria-selected");
   return {
-    ariaSelected:
-      element.getAttribute("aria-selected")?.trim().toLowerCase() ?? null,
+    ariaSelectedRaw,
+    ariaSelected: ariaSelectedRaw?.trim().toLowerCase() ?? null,
     nativeSelected: element.matches("option")
       ? (element as HTMLOptionElement).selected
       : null,
+  };
+}
+
+/** A disabled fieldset can disable a control that has no disabled attribute. */
+export function getDisabledState(element: Element | null) {
+  if (!element) return null;
+  return {
+    ariaDisabled: element.getAttribute("aria-disabled"),
+    disabledAttribute: element.hasAttribute("disabled"),
+    nativeDisabled: element.matches(":disabled"),
+  };
+}
+
+/** Reads possible label sources without choosing an accessible name. */
+export function getLabelSources(element: Element | null) {
+  if (!element) return null;
+  return {
+    ariaLabel: element.getAttribute("aria-label"),
+    ariaLabelledBy: element.getAttribute("aria-labelledby"),
+    title: element.getAttribute("title"),
+    alt: element.getAttribute("alt"),
+    textContent: element.textContent,
   };
 }
 

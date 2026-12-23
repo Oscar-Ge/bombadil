@@ -7,6 +7,11 @@
 <div style="display: none"><div id="option" role="option">One</div></div>
 <select multiple><option id="city" aria-selected=" FALSE ">Lima</option></select>
 <input id="volume" type="range" value="5" aria-valuenow="">
+<fieldset disabled><button id="save" aria-disabled="false">Save</button></fieldset>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="heading lost dup">
+  <span id="heading" role="heading" aria-level="2" title="Edit" aria-label="Name">City</span>
+  <span id="dup"></span><span id="dup"></span>
+</div>
 <script>
   document.getElementById("mixed").indeterminate = true;
   document.getElementById("city").selected = true;

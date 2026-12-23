@@ -1656,8 +1656,9 @@ fn test_accessibility_state() {
             r#"
 import { now } from "@antithesishq/bombadil";
 import { actions, extract } from "@antithesishq/bombadil/browser";
+import { getIdReferences } from "@antithesishq/bombadil/browser/dom";
 import {
-  getAccessibilityState, getRangeState, getSelectionState,
+  getAccessibilityState, getDisabledState, getLabelSources, getRangeState, getSelectionState,
 } from "@antithesishq/bombadil/browser/extras/accessibility";
 
 export const wait = actions(() => ["Wait"]);
@@ -1684,9 +1685,30 @@ const values = extract(({ document }) => ({
 }));
 export const liveValues = now(() => {
   const { city, volume, custom } = values.current;
-  return city.ariaSelected === "false" && city.nativeSelected === true &&
+  return city.ariaSelectedRaw === " FALSE " &&
+    city.ariaSelected === "false" && city.nativeSelected === true &&
     volume.ariaValueNow === "" && volume.nativeValue === 0 &&
     custom.ariaSelected === null && custom.nativeSelected === null;
+});
+
+const dialog = extract(({ document }) => {
+  const modal = document.getElementById("modal");
+  const [heading, missing, duplicate] = getIdReferences(modal, "aria-labelledby");
+  return {
+    save: getDisabledState(document.getElementById("save")),
+    modal: getAccessibilityState(modal).ariaModal,
+    level: getAccessibilityState(heading.element).ariaLevel,
+    label: getLabelSources(heading.element),
+    missing: missing.matchCount === 0 && missing.element === null,
+    duplicate: duplicate.matchCount === 2 && duplicate.element === null,
+  };
+});
+
+export const labels = now(() => {
+  const { save, modal, level, label, missing, duplicate } = dialog.current;
+  return save.nativeDisabled && !save.disabledAttribute && save.ariaDisabled === "false" &&
+    modal === "true" && level === "2" && label.ariaLabel === "Name" &&
+    label.title === "Edit" && label.textContent === "City" && missing && duplicate;
 });
 "#,
         )
