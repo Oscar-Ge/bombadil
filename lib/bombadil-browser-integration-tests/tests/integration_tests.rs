@@ -1649,6 +1649,38 @@ export const ok = always(() => textShown.current || true);
 }
 
 #[test]
+fn test_accessibility_state() {
+    BrowserIntegrationTest::new("accessibility-state")
+        .expect_definite()
+        .time_limit(Duration::from_secs(5))
+        .specification(
+            r#"
+import { now } from "@antithesishq/bombadil";
+import { actions, extract } from "@antithesishq/bombadil/browser";
+import { getAccessibilityState } from "@antithesishq/bombadil/browser/extras/accessibility";
+
+export const wait = actions(() => ["Wait"]);
+const controls = extract(({ document }) =>
+  ["stale", "mixed", "hidden", "inert", "option", "missing"].map(id =>
+    getAccessibilityState(document.getElementById(id))
+  )
+);
+
+export const states = now(() => {
+  const [stale, mixed, close, edit, option, missing] = controls.current;
+  return stale.nativeChecked && stale.ariaChecked === "false" &&
+    stale.programmaticallyExposed && mixed.indeterminate &&
+    mixed.ariaChecked === "mixed" && close.ariaChecked === null &&
+    close.ariaExpanded === "false" && close.ariaHidden && !close.programmaticallyExposed &&
+    edit.inert && !edit.programmaticallyExposed && option.role === "option" &&
+    option.displayNone && !option.renderedVisible && missing === null;
+});
+"#,
+        )
+        .run();
+}
+
+#[test]
 fn test_resource_leak_detected() {
     BrowserIntegrationTest::new("resource-leak")
         .time_limit(Duration::from_secs(8))

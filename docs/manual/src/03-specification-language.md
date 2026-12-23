@@ -241,6 +241,43 @@ Two things to note about this example:
 This is a custom property using the *temporal* operator called `always`.
 There are other temporal operators, described in [Formulas](#formulas) below.
 
+:::: browser
+#### Reading accessibility state
+
+Use `getAccessibilityState` inside an extractor to compare a control's ARIA
+attributes with its live state. For example, a checkbox can change when
+clicked while its `aria-checked` attribute stays the same.
+
+```typescript
+import { always } from "@antithesishq/bombadil";
+import { extract } from "@antithesishq/bombadil/browser";
+import { getAccessibilityState } from "@antithesishq/bombadil/browser/extras/accessibility";
+export { clicks } from "@antithesishq/bombadil/browser/defaults/actions";
+
+const checkbox = extract(({ document }) =>
+  getAccessibilityState(document.querySelector('input[type="checkbox"]'))
+);
+
+export const checkedAgrees = always(() => {
+  const box = checkbox.current;
+  if (!box || box.ariaChecked === null) return true;
+  return box.ariaChecked === (box.indeterminate ? "mixed" : String(box.nativeChecked));
+});
+```
+
+A missing element returns `null`. The snapshot preserves absent attributes
+as `null`, distinct from `"false"` and `"mixed"`. It reads the explicit
+`role` and `ariaExpanded` and trims and lowercases `ariaChecked`.
+Only native checkboxes and radios supply `nativeChecked` and `indeterminate`.
+
+You can also pass `document.activeElement` to inspect focus. The
+`programmaticallyExposed` flag requires a connected element with no hiding
+attributes or styles on the element or its DOM ancestors. Inspect `ariaHidden`,
+`inert`, `hiddenAttribute`, `displayNone` and `visibilityHidden` to see why.
+These observations describe the DOM. They cannot tell you what a screen
+reader announced.
+::::
+
 #### Transforming cells
 
 A cell can be turned into a new cell with `map`, which applies a function to

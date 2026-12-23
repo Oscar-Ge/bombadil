@@ -1,0 +1,10 @@
+<!doctype html>
+<title>Accessibility state</title>
+<input id="stale" type="checkbox" checked aria-checked="false">
+<input id="mixed" type="checkbox" aria-checked="mixed">
+<div aria-hidden="true"><button id="hidden" aria-expanded="false">Close</button></div>
+<div inert><button id="inert">Edit</button></div>
+<div style="display: none"><div id="option" role="option">One</div></div>
+<script>
+  document.getElementById("mixed").indeterminate = true;
+</script>

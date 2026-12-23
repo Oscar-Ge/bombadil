@@ -43,6 +43,43 @@ export function isVisible(window: Window, element: Element): boolean {
   );
 }
 
+/**
+ * Checks the element and its DOM ancestors for hiding attributes and styles.
+ * A connected element counts as rendered unless hidden by the hidden attribute,
+ * display: none or visibility: hidden/collapse. A transparent element can
+ * still receive focus. Inert and aria-hidden subtrees also count as unexposed.
+ */
+export function getExposure(element: Element) {
+  const view = element.ownerDocument.defaultView;
+  let hiddenAttribute = false;
+  let displayNone = false;
+  let visibilityHidden = false;
+  let inert = false;
+  let ariaHidden = false;
+  for (let el: Element | null = element; el; el = el.parentElement) {
+    const style = view?.getComputedStyle(el);
+    hiddenAttribute ||= "hidden" in el && el.hidden === true;
+    displayNone ||= style?.display === "none";
+    visibilityHidden ||=
+      style?.visibility === "hidden" || style?.visibility === "collapse";
+    inert ||= el.hasAttribute("inert");
+    ariaHidden ||= el.getAttribute("aria-hidden") === "true";
+  }
+  const connected = element.isConnected;
+  const renderedVisible =
+    connected && !hiddenAttribute && !displayNone && !visibilityHidden;
+  return {
+    connected,
+    hiddenAttribute,
+    displayNone,
+    visibilityHidden,
+    renderedVisible,
+    inert,
+    ariaHidden,
+    programmaticallyExposed: renderedVisible && !inert && !ariaHidden,
+  };
+}
+
 type Point = { x: number; y: number };
 
 /**

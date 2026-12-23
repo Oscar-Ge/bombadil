@@ -30,6 +30,9 @@ let
         "./browser" = {
           types = "./dist/browser/index.d.ts";
         };
+        "./browser/extras/accessibility" = {
+          types = "./dist/browser/extras/accessibility.d.ts";
+        };
         "./browser/defaults" = {
           types = "./dist/browser/defaults.d.ts";
         };
