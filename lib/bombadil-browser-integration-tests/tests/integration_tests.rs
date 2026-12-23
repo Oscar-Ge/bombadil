@@ -1451,7 +1451,6 @@ export const keepGoing = always(() => true);
 fn test_keyboard_navigation() {
     BrowserIntegrationTest::new("counter-state-machine")
         .expect_definite()
-        .time_limit(Duration::from_secs(5))
         .specification(
             r#"
 import { next, now } from "@antithesishq/bombadil";
@@ -1492,7 +1491,6 @@ export const back = next(next(next(() => focus.current === "decrement")));
 fn test_keyboard_navigation_context() {
     BrowserIntegrationTest::new("keyboard-navigation")
         .expect_definite()
-        .time_limit(Duration::from_secs(5))
         .specification(
             r#"
 import { next, now } from "@antithesishq/bombadil";
