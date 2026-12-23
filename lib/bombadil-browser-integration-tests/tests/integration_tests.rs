@@ -1694,21 +1694,26 @@ export const liveValues = now(() => {
 const dialog = extract(({ document }) => {
   const modal = document.getElementById("modal");
   const [heading, missing, duplicate] = getIdReferences(modal, "aria-labelledby");
+  const legacy = new DOMParser().parseFromString(
+    '<body aria-controls="city"><div id="City"></div><div id="city"></div>', "text/html",
+  );
   return {
     save: getDisabledState(document.getElementById("save")),
     modal: getAccessibilityState(modal).ariaModal,
     level: getAccessibilityState(heading.element).ariaLevel,
     label: getLabelSources(heading.element),
+    exact: getIdReferences(legacy.body, "aria-controls")[0].element?.id,
     missing: missing.matchCount === 0 && missing.element === null,
     duplicate: duplicate.matchCount === 2 && duplicate.element === null,
   };
 });
 
 export const labels = now(() => {
-  const { save, modal, level, label, missing, duplicate } = dialog.current;
+  const { save, modal, level, label, exact, missing, duplicate } = dialog.current;
   return save.nativeDisabled && !save.disabledAttribute && save.ariaDisabled === "false" &&
     modal === "true" && level === "2" && label.ariaLabel === "Name" &&
-    label.title === "Edit" && label.textContent === "City" && missing && duplicate;
+    label.title === "Edit" && label.textContent === "City" &&
+    exact === "city" && missing && duplicate;
 });
 "#,
         )

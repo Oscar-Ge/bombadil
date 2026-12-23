@@ -89,7 +89,8 @@ export function getIdReferences(element: Element | null, attribute: string) {
   if (!element || !ids) return [];
   const root = element.getRootNode() as ParentNode;
   return ids.split(/\s+/).map((id) => {
-    const matches = root.querySelectorAll("#" + CSS.escape(id));
+    // In quirks mode, #id ignores case. An ID reference must match exactly.
+    const matches = root.querySelectorAll(`[id=${CSS.escape(id)}]`);
     return {
       id,
       matchCount: matches.length,
