@@ -276,6 +276,17 @@ attributes or styles on the element or its DOM ancestors. Inspect `ariaHidden`,
 `inert`, `hiddenAttribute`, `displayNone` and `visibilityHidden` to see why.
 These observations describe the DOM. They cannot tell you what a screen
 reader announced.
+
+The same module exports two queries for comparing values. Both return
+`null` for a missing element and read only the element you pass in.
+
+- `getSelectionState(element)` returns the trimmed, lowercased `ariaSelected`
+  token and the live `nativeSelected` boolean for an `option`.
+- `getRangeState(element)` returns the original `ariaValueNow` string and
+  the live `nativeValue` number for an `input[type=range]`. Check for an
+  empty string before converting it to a number, since `Number("")` is zero.
+
+Custom controls supply their ARIA values and `null` for the native fields.
 ::::
 
 #### Transforming cells

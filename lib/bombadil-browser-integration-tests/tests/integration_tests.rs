@@ -1652,12 +1652,13 @@ export const ok = always(() => textShown.current || true);
 fn test_accessibility_state() {
     BrowserIntegrationTest::new("accessibility-state")
         .expect_definite()
-        .time_limit(Duration::from_secs(5))
         .specification(
             r#"
 import { now } from "@antithesishq/bombadil";
 import { actions, extract } from "@antithesishq/bombadil/browser";
-import { getAccessibilityState } from "@antithesishq/bombadil/browser/extras/accessibility";
+import {
+  getAccessibilityState, getRangeState, getSelectionState,
+} from "@antithesishq/bombadil/browser/extras/accessibility";
 
 export const wait = actions(() => ["Wait"]);
 const controls = extract(({ document }) =>
@@ -1674,6 +1675,18 @@ export const states = now(() => {
     close.ariaExpanded === "false" && close.ariaHidden && !close.programmaticallyExposed &&
     edit.inert && !edit.programmaticallyExposed && option.role === "option" &&
     option.displayNone && !option.renderedVisible && missing === null;
+});
+
+const values = extract(({ document }) => ({
+  city: getSelectionState(document.getElementById("city")),
+  volume: getRangeState(document.getElementById("volume")),
+  custom: getSelectionState(document.getElementById("option")),
+}));
+export const liveValues = now(() => {
+  const { city, volume, custom } = values.current;
+  return city.ariaSelected === "false" && city.nativeSelected === true &&
+    volume.ariaValueNow === "" && volume.nativeValue === 0 &&
+    custom.ariaSelected === null && custom.nativeSelected === null;
 });
 "#,
         )

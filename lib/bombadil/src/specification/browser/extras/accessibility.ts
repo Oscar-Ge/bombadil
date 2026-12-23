@@ -23,3 +23,26 @@ export function getAccessibilityState(element: Element | null) {
     ...getExposure(element),
   };
 }
+
+/** Reads aria-selected and the live selection of a native option. */
+export function getSelectionState(element: Element | null) {
+  if (!element) return null;
+  return {
+    ariaSelected:
+      element.getAttribute("aria-selected")?.trim().toLowerCase() ?? null,
+    nativeSelected: element.matches("option")
+      ? (element as HTMLOptionElement).selected
+      : null,
+  };
+}
+
+/** Keeps aria-valuenow as text so an empty value stays distinct from zero. */
+export function getRangeState(element: Element | null) {
+  if (!element) return null;
+  return {
+    ariaValueNow: element.getAttribute("aria-valuenow"),
+    nativeValue: element.matches("input[type=range]")
+      ? (element as HTMLInputElement).valueAsNumber
+      : null,
+  };
+}

@@ -5,6 +5,10 @@
 <div aria-hidden="true"><button id="hidden" aria-expanded="false">Close</button></div>
 <div inert><button id="inert">Edit</button></div>
 <div style="display: none"><div id="option" role="option">One</div></div>
+<select multiple><option id="city" aria-selected=" FALSE ">Lima</option></select>
+<input id="volume" type="range" value="5" aria-valuenow="">
 <script>
   document.getElementById("mixed").indeterminate = true;
+  document.getElementById("city").selected = true;
+  document.getElementById("volume").value = "0";
 </script>
