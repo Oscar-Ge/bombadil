@@ -39,6 +39,9 @@ let
         "./browser/defaults/properties" = {
           types = "./dist/browser/defaults/properties.d.ts";
         };
+        "./browser/extras/keyboard" = {
+          types = "./dist/browser/extras/keyboard.d.ts";
+        };
         "./external" = {
           types = "./dist/external/index.d.ts";
         };

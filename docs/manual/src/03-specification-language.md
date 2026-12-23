@@ -573,6 +573,32 @@ export const typeWhenIdle = typeBasicInput.when(idle);
 ```
 :::
 
+:::: browser
+### Keyboard navigation
+
+To explore a page with the keyboard, export a generator from the
+`browser/extras/keyboard` module. It works before any input has focus.
+
+```typescript
+import { keyboardNavigation } from "@antithesishq/bombadil/browser/extras/keyboard";
+export { noUncaughtExceptions } from "@antithesishq/bombadil/browser/defaults/properties";
+
+export const keys = keyboardNavigation();
+```
+
+Tab has weight 4, Shift+Tab has weight 1, and waiting has weight 1.
+Use `keyboardNavigation({ tabWeight: 2, shiftTabWeight: 1 })` to favor
+forward navigation by two to one. Set either weight to zero to omit that
+direction. Weights are integers from 0 to 65535.
+
+Buttons and other activation controls add Enter and Space. Composite
+widgets such as listboxes add the arrow keys, Enter, Space and Escape.
+An open overlay adds Escape even when focus stays on the trigger.
+Each offer adds one to the key's weight, so a focused option gets two
+chances each for Enter and Space. You can combine this generator with
+`defaultActions` using `weighted`.
+::::
+
 ## Custom actions
 
 :::: browser

@@ -1448,6 +1448,80 @@ export const keepGoing = always(() => true);
 }
 
 #[test]
+fn test_keyboard_navigation() {
+    BrowserIntegrationTest::new("counter-state-machine")
+        .expect_definite()
+        .time_limit(Duration::from_secs(5))
+        .specification(
+            r#"
+import { next, now } from "@antithesishq/bombadil";
+import { actions, extract } from "@antithesishq/bombadil/browser";
+import { keyboardNavigation } from "@antithesishq/bombadil/browser/extras/keyboard";
+
+const focus = extract(({ document }) => document.activeElement?.id ?? "");
+const defaults = keyboardNavigation();
+const custom = keyboardNavigation({ tabWeight: 2, shiftTabWeight: 3 });
+const forward = keyboardNavigation({ shiftTabWeight: 0 });
+const backward = keyboardNavigation({ tabWeight: 0 });
+
+function tabWeights(generator) {
+  const weights = [0, 0];
+  for (const [weight, { value }] of generator.generate().branches) {
+    if (value.PressKey?.code === 9) weights[value.PressKey.shift ? 1 : 0] += weight;
+  }
+  return weights.join(",");
+}
+
+export const weights = now(() =>
+  tabWeights(defaults) === "4,1" && tabWeights(custom) === "2,3" &&
+  tabWeights(forward) === "4,0" && tabWeights(backward) === "0,1"
+);
+export const move = actions(() =>
+  (focus.current === "increment" ? backward : forward).generate()
+).filter(action => action.PressKey?.code === 9);
+
+export const first = next(() => focus.current === "decrement");
+export const second = next(next(() => focus.current === "increment"));
+export const back = next(next(next(() => focus.current === "decrement")));
+"#,
+        )
+        .run();
+}
+
+#[test]
+fn test_keyboard_navigation_context() {
+    BrowserIntegrationTest::new("keyboard-navigation")
+        .expect_definite()
+        .time_limit(Duration::from_secs(5))
+        .specification(
+            r#"
+import { next, now } from "@antithesishq/bombadil";
+import { extract } from "@antithesishq/bombadil/browser";
+import { keyboardNavigation } from "@antithesishq/bombadil/browser/extras/keyboard";
+
+const keys = keyboardNavigation({ shiftTabWeight: 0 });
+const focus = extract(({ document }) => document.activeElement?.id);
+const open = extract(({ document }) => !document.getElementById("choices").hidden);
+export const showThenTab = keys.filter(action =>
+  action.PressKey?.code === (open.current ? 9 : 13)
+);
+
+function offers(code) {
+  return keys.generate().branches.filter(([, leaf]) => leaf.value.PressKey?.code === code).length;
+}
+
+export const closed = now(() => offers(27) === 0 && offers(40) === 0);
+export const opened = next(() => focus.current === "trigger" && offers(27) === 1);
+export const option = next(next(() =>
+  focus.current === "choice" && offers(40) === 1 &&
+  offers(13) === 2 && offers(32) === 2 && offers(27) === 2
+));
+"#,
+        )
+        .run();
+}
+
+#[test]
 fn test_key_modifiers() {
     BrowserIntegrationTest::new("key-modifiers")
         .time_limit(Duration::from_secs(5))

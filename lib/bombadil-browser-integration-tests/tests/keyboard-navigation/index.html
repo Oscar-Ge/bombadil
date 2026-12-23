@@ -1,0 +1,11 @@
+<!doctype html>
+<title>Keyboard navigation</title>
+<button id="trigger" autofocus>Show choices</button>
+<div id="choices" role="listbox" hidden>
+  <div id="choice" role="option" tabindex="0">First choice</div>
+</div>
+<script>
+  document.getElementById("trigger").onclick = () => {
+    document.getElementById("choices").hidden = false;
+  };
+</script>
